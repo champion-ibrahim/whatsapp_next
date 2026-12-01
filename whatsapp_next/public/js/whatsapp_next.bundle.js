@@ -6,7 +6,7 @@ import "./whatsapp_next_setup.js";
 import "./desk/phone_formatter.js";
 import "./desk/brand.js";
 import "./desk/setup_redirect.js";
-import "./desk/beta_badge.js";
+import "./desk/sidebar_wordmark.js";
 import "./desk/icon_sizes.js";
 import "./desk/form_send.js";
 import "./screens/console.js";
