@@ -122,12 +122,11 @@ frappe.provide("whatsapp_next.numbers");
 					fieldtype: "Select",
 					fieldname: "party_type",
 					label: __("Linked to"),
-					options: [
-						{ label: "", value: "" },
-						{ label: __("Customer"), value: "Customer" },
-						{ label: __("Supplier"), value: "Supplier" },
-						{ label: __("Employee"), value: "Employee" },
-					],
+					// the party DocTypes this site has: ERPNext's, none without it
+					hidden: !((frappe.boot.whatsapp_next && frappe.boot.whatsapp_next.party_types) || []).length,
+					options: [{ label: "", value: "" }].concat(
+						((frappe.boot.whatsapp_next && frappe.boot.whatsapp_next.party_types) || []).filter((dt) => dt !== "Sales Person").map((dt) => ({ label: __(dt), value: dt }))
+					),
 					change: () => {
 						const party_type = dialog.get_value("party_type");
 						dialog.set_value("party_name", "");

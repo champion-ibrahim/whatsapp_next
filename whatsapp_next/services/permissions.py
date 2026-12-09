@@ -32,8 +32,17 @@ from whatsapp_next.services.phone import classify, normalize_phone_to_e164
 
 ELEVATED_ROLE = "WhatsApp Contact User"
 
-# Party DocTypes a Contact may be linked to from product screens (backend-plan §9).
+# Party DocTypes a Contact may be linked to from product screens (backend-plan §9). They come from
+# ERPNext (Customer, Supplier, Employee, Sales Person); the app also runs without it, so a screen
+# offers and a write accepts only those this site has (`party_types`). Read filters may keep the
+# whole tuple: a link to a DocType the site lacks matches nothing.
 PARTY_TYPES: tuple[str, ...] = ("Customer", "Supplier", "Employee", "Sales Person")
+
+
+def party_types() -> list[str]:
+	"""The `PARTY_TYPES` this site has, in their order (none on a site without ERPNext)."""
+	return [dt for dt in PARTY_TYPES if frappe.db.exists("DocType", dt)]
+
 
 # Declared field sets — never accepted from the client.
 CONTACT_READ_FIELDS: tuple[str, ...] = (
@@ -333,7 +342,7 @@ def _contact_query(
 			| ExistsCriterion(phone_match)
 		)
 	if link_doctype:
-		if link_doctype not in PARTY_TYPES:
+		if link_doctype not in party_types():
 			frappe.throw(_("Unsupported party type {0}").format(link_doctype), WAValidationError)
 		dynamic_link_table = frappe.qb.DocType("Dynamic Link")
 		link_match = (
@@ -542,7 +551,7 @@ def search_party(
 ) -> list[dict[str, Any]]:
 	"""`{name, title}` rows of one party DocType (name + its title field only)."""
 	require("read")
-	if party_type not in PARTY_TYPES:
+	if party_type not in party_types():
 		frappe.throw(_("Unsupported party type {0}").format(party_type), WAValidationError)
 	meta = frappe.get_meta(party_type)
 	title_field = meta.get_title_field() if meta.get_title_field() != "name" else None
@@ -823,11 +832,12 @@ def _validated_payload(
 			phones[0]["is_primary_mobile_no"] = 1
 	if "links" in payload:
 		links = []
+		allowed = party_types()
 		for i, row in enumerate(payload.get("links") or [], start=1):
 			if not isinstance(row, dict):
 				frappe.throw(_("links[{0}] must be an object").format(i), WAValidationError)
 			_check_keys(row, CONTACT_LINK_WRITE_FIELDS, f"links[{i}]")
-			if row.get("link_doctype") not in PARTY_TYPES:
+			if row.get("link_doctype") not in allowed:
 				frappe.throw(_("links[{0}]: unsupported party type").format(i), WAValidationError)
 			if not row.get("link_name") or not frappe.db.exists(row["link_doctype"], row["link_name"]):
 				frappe.throw(

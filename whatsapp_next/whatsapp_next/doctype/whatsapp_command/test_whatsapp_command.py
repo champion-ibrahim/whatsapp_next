@@ -9,7 +9,7 @@ from frappe.tests import IntegrationTestCase
 
 from whatsapp_next.exceptions import WAStateConflictError, WAValidationError
 from whatsapp_next.tests import function_fixtures as ff
-from whatsapp_next.tests.conftest_frappe import delete_all, ensure_test_user
+from whatsapp_next.tests.conftest_frappe import delete_all, ensure_test_user, requires_erpnext
 
 DT = "WhatsApp Command"
 # Link targets are real site data (or sibling DocTypes); no fixture generation needed.
@@ -131,6 +131,7 @@ class TestWhatsAppCommand(IntegrationTestCase):
 		doc.reload()
 		self.assertEqual([r.language for r in doc.templates], ["en", "ar", None])
 
+	@requires_erpnext
 	def test_party_types_validated(self) -> None:
 		with self.assertRaises(WAValidationError):
 			self._insert(allowed_party_types=[{"party_type": "ToDo"}])

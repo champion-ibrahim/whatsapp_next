@@ -16,7 +16,7 @@ from whatsapp_next.exceptions import (
 	WAValidationError,
 )
 from whatsapp_next.tests import function_fixtures as ff
-from whatsapp_next.tests.conftest_frappe import as_user, ensure_settings
+from whatsapp_next.tests.conftest_frappe import as_user, ensure_settings, first_record
 
 ECHO, ECHO_SCRIPT = "_test_echo", ff.FUNCTIONS["_test_echo"][0]
 TYPED, TYPED_SCRIPT = "_test_typed", ff.FUNCTIONS["_test_typed"][0]
@@ -141,7 +141,7 @@ class TestApiFunctions(IntegrationTestCase):
 			with self.assertRaises(WANotFoundError):
 				api.save_values(function_key="_test_nope", values={})
 			# "Try" runs as a command would: the party is the one given, the site's values apply
-			customer = (frappe.get_all("Customer", limit=1, pluck="name") or [None])[0]
+			customer = first_record("Customer")
 			if customer:
 				res = api.try_function(
 					function_key=TYPED, party_type="Customer", party=customer, values={"doc_name": "X-1"}

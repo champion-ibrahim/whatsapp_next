@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import contextlib
+import functools
 import inspect
 import unittest
 from collections.abc import Iterator
@@ -31,6 +32,42 @@ def job_kwargs(call) -> dict:
 
 	own = {n for n, p in inspect.signature(enqueue).parameters.items() if p.kind is not p.VAR_KEYWORD}
 	return {k: v for k, v in call.kwargs.items() if k not in own}
+
+
+def has_erpnext() -> bool:
+	"""Whether ERPNext is installed on the test site: the app runs without it, and then has no
+	Customer, Supplier, Employee, Sales Person or Company."""
+	return "erpnext" in frappe.get_installed_apps()
+
+
+def requires_erpnext(test):
+	"""Skip a test, or a whole test class, on a site without ERPNext."""
+	if isinstance(test, type):
+		set_up_class = test.setUpClass.__func__
+
+		def guarded_set_up_class(cls):
+			if not has_erpnext():
+				raise unittest.SkipTest("needs ERPNext")
+			set_up_class(cls)
+
+		test.setUpClass = classmethod(guarded_set_up_class)
+		return test
+
+	@functools.wraps(test)
+	def guarded(self, *args, **kwargs):
+		if not has_erpnext():
+			self.skipTest("needs ERPNext")
+		return test(self, *args, **kwargs)
+
+	return guarded
+
+
+def first_record(doctype: str) -> str | None:
+	"""The name of the first `doctype` record, or None: also when the site has no such DocType
+	(Customer, Supplier... without ERPNext)."""
+	if not frappe.db.exists("DocType", doctype):
+		return None
+	return (frappe.get_all(doctype, limit=1, pluck="name") or [None])[0]
 
 
 def ensure_test_user(role: str) -> str:

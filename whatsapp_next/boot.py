@@ -10,9 +10,11 @@ import frappe
 
 def boot_session(bootinfo) -> None:
 	"""`bootinfo.whatsapp_next = {"setup_redirect": bool, "can_setup": bool, "features": {...},
-	"region": "YE"}` — `region` is the country every phone field opens on: the user's own, from
-	their network, else the site's (`phone.default_region`)."""
-	redirect, can, features, region = False, False, {}, None
+	"region": "YE", "party_types": [...]}` — `region` is the country every phone field opens on: the
+	user's own, from their network, else the site's (`phone.default_region`); `party_types` the
+	DocTypes a contact may be linked to that this site has (none without ERPNext); `has_company`
+	whether it has ERPNext's Company to choose a contact's company from."""
+	redirect, can, features, region, parties, has_company = False, False, {}, None, [], False
 	try:
 		from whatsapp_next.services import onboarding, plan_features
 
@@ -25,8 +27,17 @@ def boot_session(bootinfo) -> None:
 		# the country the user is in, from their network (owner, 2026-11-19): the field starts on it
 		# instead of showing the site's country and switching when phone.get_countries answers
 		region = visitor_country.visitor_country() or default_region()
+		from whatsapp_next.services.permissions import party_types
+
+		parties = party_types()
+		has_company = bool(frappe.db.exists("DocType", "Company"))
 	except Exception:
 		frappe.log_error(title="whatsapp_next boot_session")
 	bootinfo.whatsapp_next = frappe._dict(
-		setup_redirect=redirect, can_setup=can, features=features, region=region
+		setup_redirect=redirect,
+		can_setup=can,
+		features=features,
+		region=region,
+		party_types=parties,
+		has_company=has_company,
 	)

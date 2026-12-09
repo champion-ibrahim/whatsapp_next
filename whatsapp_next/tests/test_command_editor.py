@@ -22,6 +22,7 @@ from whatsapp_next.tests.conftest_frappe import (
 	ensure_contact,
 	ensure_device,
 	ensure_settings,
+	requires_erpnext,
 )
 
 FUNCTION = "_test_echo"
@@ -31,6 +32,7 @@ GROUP = "EdTest Group"
 CUSTOMER = "EdTest Customer"
 
 
+@requires_erpnext
 class TestCommandEditor(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls):

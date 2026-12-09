@@ -26,6 +26,8 @@ from whatsapp_next.tests.conftest_frappe import (
 	ensure_device,
 	ensure_settings,
 	fake_provider,
+	first_record,
+	requires_erpnext,
 )
 
 P_LINKED = "+967777667663"
@@ -61,8 +63,8 @@ class TestFunctionScripts(IntegrationTestCase):
 			main_menu_mode="Off",
 			default_device=cls.device,
 		)
-		cls.customer = (frappe.get_all("Customer", limit=1, pluck="name") or [None])[0]
-		cls.supplier = (frappe.get_all("Supplier", limit=1, pluck="name") or [None])[0]
+		cls.customer = first_record("Customer")
+		cls.supplier = first_record("Supplier")
 		cls.contact = ensure_contact(LINKED, P_LINKED)
 		if cls.customer:
 			_link_contact_to_document(cls.contact, "Customer", cls.customer)
@@ -211,6 +213,7 @@ class TestFunctionScripts(IntegrationTestCase):
 
 	# 4 ---------------------------------------------------------------------------------------------
 
+	@requires_erpnext
 	def test_04_party_types_refuse_a_supplier(self):
 		ff.ensure_function("_test_span")
 		cmd = frappe.get_doc("WhatsApp Command", ff.make_command("tfnspan", "_test_span"))

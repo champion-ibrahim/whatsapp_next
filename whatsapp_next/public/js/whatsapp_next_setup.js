@@ -46,7 +46,8 @@ whatsapp.ui.configure({
 		// Settings (owner, 2026-11-09), as the server reads it (`phone.default_region`).
 		country: (frappe.boot && frappe.boot.whatsapp_next && frappe.boot.whatsapp_next.region) || "",
 		group_doctype: "WhatsApp Contact Group",
-		contact_link_doctypes: ["Customer", "Supplier", "Employee"],
+		// the party DocTypes this site has (ERPNext's; none without it), as the server reads them
+		contact_link_doctypes: ((frappe.boot && frappe.boot.whatsapp_next && frappe.boot.whatsapp_next.party_types) || []).filter((dt) => dt !== "Sales Person"),
 		simulator_route: "wa-simulator",
 		devices_route: "wa-devices",
 		contacts_route: "wa-contacts",

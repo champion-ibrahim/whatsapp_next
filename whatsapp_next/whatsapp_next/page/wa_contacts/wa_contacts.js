@@ -16,7 +16,12 @@
 
 frappe.provide("whatsapp_next.contacts");
 
-const PARTY_TYPES = ["Customer", "Supplier", "Employee", "Sales Person"];
+/** The party DocTypes this site has, as the server reads them: ERPNext's, none without it. */
+const PARTY_TYPES = (frappe.boot.whatsapp_next && frappe.boot.whatsapp_next.party_types) || [];
+/** Whether a contact can be linked to an account at all (no party DocType without ERPNext). */
+const CAN_LINK = () => PARTY_TYPES.length > 0;
+/** Whether the site has companies to choose from (ERPNext's Company); else the field is plain text. */
+const HAS_COMPANY = () => !!(frappe.boot.whatsapp_next && frappe.boot.whatsapp_next.has_company);
 /** `Contact.status` as the DocType declares it — the screen reads it, it never writes it. */
 const CONTACT_STATUSES = ["Passive", "Open", "Replied"];
 const PAGE_LENGTH = 20;
@@ -186,13 +191,18 @@ class ContactsPage {
 					placeholder: __("Name, number or account…"),
 					fields: ["full_name"],
 				},
-				{
-					fieldname: "link_doctype",
-					type: "select",
-					label: __("Type"),
-					multiple: false,
-					options: PARTY_TYPES.map((d) => ({ value: d, label: __(d) })),
-				},
+				// no Type filter on a site without party DocTypes (no ERPNext)
+				...(CAN_LINK()
+					? [
+							{
+								fieldname: "link_doctype",
+								type: "select",
+								label: __("Type"),
+								multiple: false,
+								options: PARTY_TYPES.map((d) => ({ value: d, label: __(d) })),
+							},
+					  ]
+					: []),
 				{
 					fieldname: "linked",
 					type: "select",
@@ -550,9 +560,9 @@ class ContactsPage {
 					__("Clear selection")
 				)}">&times;</button>
 			</span>
-			<button type="button" class="btn btn-sm whatsapp-kit-accent-soft whatsapp-contacts__bulk">${escape_html(
-				__("Link to an account")
-			)}</button>
+			${CAN_LINK()
+				? `<button type="button" class="btn btn-sm whatsapp-kit-accent-soft whatsapp-contacts__bulk">${escape_html(__("Link to an account"))}</button>`
+				: ""}
 			<button type="button" class="btn btn-sm btn-default whatsapp-contacts__check">${escape_html(__("Check on WhatsApp"))}</button>
 			<button type="button" class="btn btn-sm btn-default whatsapp-contacts__profiles">${escape_html(__("Refresh WhatsApp profile"))}</button>
 			${whatsapp_next.wa_groups && whatsapp_next.wa_groups.can_create()
@@ -810,7 +820,7 @@ class ContactsPage {
 				size: "sm",
 				title: __("No account is linked to this number"),
 				description: __("Automatic notifications are not sent until it is linked."),
-				action: CAN_WRITE() ? { label: __("Link to an account"), onclick: () => this.link_one(row) } : undefined,
+				action: CAN_WRITE() && CAN_LINK() ? { label: __("Link to an account"), onclick: () => this.link_one(row) } : undefined,
 			});
 			return;
 		}
@@ -934,7 +944,7 @@ class ContactsPage {
 		const phone = ContactsPage.phone_of(row);
 		const linked = (row.links || []).length > 0;
 		const list = [];
-		if (!linked && CAN_WRITE()) {
+		if (!linked && CAN_WRITE() && CAN_LINK()) {
 			list.push({ key: "link", label: __("Link to an account"), icon: "es-line-link", primary: true, handler: () => this.link_one(row) });
 		}
 		if (linked && CAN_WRITE()) {
@@ -1283,15 +1293,18 @@ class ContactsPage {
 					fields: [
 						{ key: "first_name", label: __("First name"), required: true, value: r.first_name, placeholder: __("The person's or the company's name") },
 						{ key: "last_name", label: __("Last name"), value: r.last_name },
-						{
-							key: "company_name",
-							label: __("Company"),
-							type: "link",
-							value: r.company_name,
-							display: r.company_name,
-							placeholder: __("Choose a company…"),
-							search: (txt) => this.search_company(txt),
-						},
+						// a site without ERPNext has no Company to choose from: the name is typed
+						HAS_COMPANY()
+							? {
+									key: "company_name",
+									label: __("Company"),
+									type: "link",
+									value: r.company_name,
+									display: r.company_name,
+									placeholder: __("Choose a company…"),
+									search: (txt) => this.search_company(txt),
+							  }
+							: { key: "company_name", label: __("Company"), value: r.company_name },
 						{ key: "designation", label: __("Designation"), value: r.designation },
 						{
 							key: "phone",
@@ -1303,40 +1316,45 @@ class ContactsPage {
 						{ key: "email_id", label: __("Email"), type: "email", mono: true, value: r.email_id, placeholder: "name@example.com", autocomplete: "off" },
 					],
 				},
-				{
-					title: __("Linked accounts"),
-					note_end: __("Optional"),
-					cols: 1,
-					fields: [
+				// no linked accounts on a site without party DocTypes (no ERPNext)
+				...(CAN_LINK()
+					? [
 						{
-							key: "links",
-							type: "rows",
-							label: "",
-							value: link_rows,
-							columns: [
+							title: __("Linked accounts"),
+							note_end: __("Optional"),
+							cols: 1,
+							fields: [
 								{
-									key: "link_doctype",
-									label: __("Account type"),
-									type: "select",
-									width: "150px",
-									options: PARTY_TYPES.map((d) => ({ value: d, label: __(d) })),
-									resets: ["link_name"],
-								},
-								{
-									key: "link_name",
-									label: __("Account"),
-									type: "link",
-									placeholder: __("Search by name or ID…"),
-									search: (txt, current) => this.search_party(current.link_doctype || PARTY_TYPES[0], txt),
+									key: "links",
+									type: "rows",
+									label: "",
+									value: link_rows,
+									columns: [
+										{
+											key: "link_doctype",
+											label: __("Account type"),
+											type: "select",
+											width: "150px",
+											options: PARTY_TYPES.map((d) => ({ value: d, label: __(d) })),
+											resets: ["link_name"],
+										},
+										{
+											key: "link_name",
+											label: __("Account"),
+											type: "link",
+											placeholder: __("Search by name or ID…"),
+											search: (txt, current) => this.search_party(current.link_doctype || PARTY_TYPES[0], txt),
+										},
+									],
+									add_label: __("Add an account"),
+									empty: __("No account is linked to this number. Automatic notifications are not sent until it is linked."),
+									incomplete_text: __("Choose the account on every row, or remove the row."),
+									hint: __("One number can serve more than one account."),
 								},
 							],
-							add_label: __("Add an account"),
-							empty: __("No account is linked to this number. Automatic notifications are not sent until it is linked."),
-							incomplete_text: __("Choose the account on every row, or remove the row."),
-							hint: __("One number can serve more than one account."),
 						},
-					],
-				},
+					  ]
+					: []),
 				...(editing
 					? [
 							{
