@@ -12,7 +12,7 @@ ERPNext, and let your customers ask for their own balance with one word.
 
 [![Frappe 16](https://img.shields.io/badge/Frappe-16-0B4F4A?style=flat-square)](https://github.com/frappe/frappe)
 [![Frappe 15](https://img.shields.io/badge/Frappe-15-0B4F4A?style=flat-square)](BRANCHES.md)
-[![ERPNext](https://img.shields.io/badge/ERPNext-required-0B4F4A?style=flat-square)](https://github.com/frappe/erpnext)
+[![ERPNext](https://img.shields.io/badge/ERPNext-optional-0B4F4A?style=flat-square)](https://github.com/frappe/erpnext)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-0E1A1A?style=flat-square)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-FF8A4C?style=flat-square)](license.txt)
 
@@ -180,7 +180,7 @@ The full picture is in [developer-docs/architecture.md](developer-docs/architect
 
 | Needs | Version |
 |---|---|
-| Frappe and ERPNext | 16, on branch `version-16`; 15, on branch `version-15` ([BRANCHES.md](BRANCHES.md)) |
+| Frappe and ERPNext | 16, on branch `version-16`; 15, on branch `version-15` ([BRANCHES.md](BRANCHES.md)). ERPNext is optional: without it, contacts are not linked to customers, suppliers or employees |
 | Python | 3.10 or later |
 | A WhatsApp account | On the [WhatsappNext platform](https://whatsappnext.app). The wizard creates one for you. |
 

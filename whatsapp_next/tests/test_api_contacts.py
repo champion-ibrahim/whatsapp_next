@@ -11,7 +11,13 @@ from frappe.tests import IntegrationTestCase
 
 from whatsapp_next.api.v1 import contacts as api
 from whatsapp_next.exceptions import WANotFoundError, WAPermissionError, WAValidationError
-from whatsapp_next.tests.conftest_frappe import as_user, delete_all, ensure_settings
+from whatsapp_next.tests.conftest_frappe import (
+	as_user,
+	delete_all,
+	ensure_settings,
+	first_record,
+	requires_erpnext,
+)
 
 PREFIX = "ApiTest Contact"
 P1, P2, P3 = "+967784499996", "+967777999579", "+967777667663"
@@ -34,8 +40,7 @@ class TestApiContacts(IntegrationTestCase):
 				}
 			).insert(ignore_permissions=True)
 		ensure_settings(global_blacklist_group=BLACKLIST)
-		cls.customer = frappe.get_all("Customer", limit=1, pluck="name")
-		cls.customer = cls.customer[0] if cls.customer else None
+		cls.customer = first_record("Customer")
 
 	@classmethod
 	def tearDownClass(cls):
@@ -101,6 +106,7 @@ class TestApiContacts(IntegrationTestCase):
 			self.assertEqual([r["name"] for r in listed["rows"]], [seeded])
 			self.assertEqual(listed["page_length"], 200)
 
+	@requires_erpnext
 	def test_search_party_and_blacklist(self):
 		name = self._create_contact_with_number()
 		with as_user("WhatsApp Contact User"):

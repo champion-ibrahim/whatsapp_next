@@ -16,6 +16,12 @@ from whatsapp_next.exceptions import WAValidationError
 ALLOWED_PARTY_TYPES = ("Customer", "Supplier", "Employee", "Sales Person", "User")
 
 
+def available_party_types() -> list[str]:
+	"""The `ALLOWED_PARTY_TYPES` this site has: all but `User` come from ERPNext, which the app does
+	not require."""
+	return [dt for dt in ALLOWED_PARTY_TYPES if frappe.db.exists("DocType", dt)]
+
+
 class WhatsAppFunction(Document):
 	"""A function installed from its Server Script."""
 
@@ -60,12 +66,14 @@ class WhatsAppFunction(Document):
 
 
 def check_party_types(rows: list | None) -> None:
-	"""Every `party_type` row must be one of the five allowed DocTypes (fields.md F-01)."""
+	"""Every `party_type` row must be one of the five allowed DocTypes (fields.md F-01) that this
+	site has."""
+	allowed = available_party_types() if rows else []
 	for row in rows or []:
-		if row.party_type not in ALLOWED_PARTY_TYPES:
+		if row.party_type not in allowed:
 			frappe.throw(
 				_("Party type {0} is not allowed; choose one of {1}").format(
-					row.party_type, ", ".join(ALLOWED_PARTY_TYPES)
+					row.party_type, ", ".join(allowed)
 				),
 				WAValidationError,
 			)

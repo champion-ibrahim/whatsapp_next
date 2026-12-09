@@ -11,7 +11,7 @@ import frappe
 from frappe.tests import IntegrationTestCase
 
 from whatsapp_next.services import campaign_runner as runner
-from whatsapp_next.tests.conftest_frappe import ensure_test_user
+from whatsapp_next.tests.conftest_frappe import ensure_test_user, requires_erpnext
 
 SECRET_DOCTYPE = "User"  # only a System Manager reads another user's record
 SECRET_NAME = "Administrator"
@@ -40,6 +40,7 @@ class TestManagerDocumentReads(IntegrationTestCase):
 		readable = frappe._dict(campaign, owner="Administrator", started_by="Administrator")
 		self.assertIn("@", runner._render_for("{{ doc.email }}", recipient, readable) or "")
 
+	@requires_erpnext
 	def test_a_notification_needs_read_on_its_document_type(self):
 		frappe.set_user(self.manager)
 		doc = frappe.get_doc(

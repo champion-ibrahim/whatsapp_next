@@ -291,7 +291,8 @@
 
 	// ---- "Try" (§4): the run a command would make, step by step ------------------------------------
 
-	const PREVIEW_PARTY_TYPES = ["Customer", "Supplier", "Employee", "Sales Person"];
+	// the party DocTypes this site has, as the server reads them (none without ERPNext)
+	const PREVIEW_PARTY_TYPES = (frappe.boot.whatsapp_next && frappe.boot.whatsapp_next.party_types) || [];
 
 	/** Ask who the run is for, then show each step and the messages — nothing sent, nothing kept. */
 	function try_function(entry, manifest, { on_close } = {}) {
@@ -307,7 +308,7 @@
 					cols: 1,
 					fields: needs_party
 						? [
-								{ key: "party_type", label: __("Party type"), type: "select", value: "Customer", options: PREVIEW_PARTY_TYPES.map((k) => ({ value: k, label: __(k) })) },
+								{ key: "party_type", label: __("Party type"), type: "select", value: PREVIEW_PARTY_TYPES[0] || "", options: PREVIEW_PARTY_TYPES.map((k) => ({ value: k, label: __(k) })) },
 								{ key: "party", label: __("Party"), type: "text", mono: true, hint: __("The record's name, as a linked contact would have it") },
 						  ]
 						: [{ key: "note", type: "readonly", label: __("Party"), value: __("This function does not read the sender's party.") }],

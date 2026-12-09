@@ -135,13 +135,13 @@ frappe.provide("whatsapp_next.onboarding");
 		signup: {
 			eyebrow: __("A professional presence in every message"),
 			headline: __("Your invoices reach your customers on WhatsApp."),
-			lead: __("Send invoices, reminders and statements from ERPNext as you do today, and they reach your customer on WhatsApp with their PDF. Your invoices stay in your system; we only deliver the message."),
+			lead: __("Send invoices, reminders and statements from your system as you do today, and they reach your customer on WhatsApp with their PDF. Your invoices stay in your system; we only deliver the message."),
 			points: [__("Your first month is free"), __("Customers get the invoice and its PDF within seconds"), __("You decide what is sent, and when")],
 		},
 		login: {
 			eyebrow: __("Your customers are waiting for your messages"),
 			headline: __("Every invoice delivered, and read."),
-			lead: __("Sign in to watch your messages leave ERPNext and get read by your customers, with your balance and devices on one screen."),
+			lead: __("Sign in to watch your messages leave your system and get read by your customers, with your balance and devices on one screen."),
 			points: [__("Messages go out on their own, from your documents"), __("The read ticks tell you who opened it, and when"), __("The WhatsappNext team is with you from your first message")],
 		},
 		reset: {

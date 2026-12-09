@@ -403,7 +403,7 @@ def get_command_editor_data(name: str | None = None) -> dict[str, Any]:
 	command (empty for a new one), the installed functions to pick from, the allowed party types and
 	the picked function's spec. E: `WANotFoundError`."""
 	from whatsapp_next.services.command_router import recent_run_counts
-	from whatsapp_next.whatsapp_next.doctype.whatsapp_function.whatsapp_function import ALLOWED_PARTY_TYPES
+	from whatsapp_next.whatsapp_next.doctype.whatsapp_function.whatsapp_function import available_party_types
 
 	command: dict[str, Any] = {
 		"name": None,
@@ -462,7 +462,7 @@ def get_command_editor_data(name: str | None = None) -> dict[str, Any]:
 	return {
 		"command": command,
 		"functions": functions,
-		"party_types": [{"key": pt, "label": _(pt)} for pt in ALLOWED_PARTY_TYPES],
+		"party_types": [{"key": pt, "label": _(pt)} for pt in available_party_types()],
 		"function": function_spec(command["function"]) if command["function"] else None,
 	}
 

@@ -102,6 +102,8 @@ def search_company(txt: str | None = None, page_length: int = 20) -> list[dict]:
 	the declared field set is `name` and `company_name`, nothing else. P: Contact User | Contact
 	read."""
 	permissions.require("read")
+	if not frappe.db.exists("DocType", "Company"):  # a site without ERPNext has no companies
+		return []
 	length = min(max(int(page_length or 20), 1), 50)
 	filters = {"company_name": ("like", f"%{(txt or '').strip()}%")} if (txt or "").strip() else None
 	rows = frappe.get_all(

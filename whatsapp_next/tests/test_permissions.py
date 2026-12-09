@@ -16,7 +16,7 @@ from whatsapp_next.exceptions import (
 	WAValidationError,
 )
 from whatsapp_next.services import permissions
-from whatsapp_next.tests.conftest_frappe import as_user, delete_all, ensure_settings
+from whatsapp_next.tests.conftest_frappe import as_user, delete_all, ensure_settings, requires_erpnext
 
 PHONE_1 = "+967777999579"
 PHONE_2 = "+967777667663"
@@ -281,6 +281,7 @@ class TestPermissions(IntegrationTestCase):
 			self.assertEqual(set(found[0]) - {"phone_nos"}, set(permissions.CONTACT_SEARCH_FIELDS))
 			self.assertEqual(len(_audit_rows("Elevated Contact Read")), 2)
 
+	@requires_erpnext
 	def test_search_party(self):
 		with as_user("WhatsApp Contact User"):
 			self.assertRaises(WAValidationError, permissions.search_party, "User", "a")

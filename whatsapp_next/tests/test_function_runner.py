@@ -17,7 +17,7 @@ from whatsapp_next.services import functions_catalog as fc
 from whatsapp_next.services import report_file
 from whatsapp_next.services.function_runner import FunctionRun, Sender
 from whatsapp_next.tests import function_fixtures as ff
-from whatsapp_next.tests.conftest_frappe import ensure_settings
+from whatsapp_next.tests.conftest_frappe import ensure_settings, requires_erpnext
 
 
 def _command(function: str, overrides: dict | None = None, templates: list[dict] | None = None, **kw):
@@ -170,6 +170,7 @@ class TestFunctionRunner(IntegrationTestCase):
 			failed = fr.replies_of(run)
 		self.assertEqual((failed[1]["message_type"], failed[1]["body"]), ("Text", fr.GENERIC_ERROR))
 
+	@requires_erpnext
 	def test_trial_steps(self):
 		ok = fr.run_function_trial("_test_echo", values={"text": "hi"})
 		self.assertEqual(

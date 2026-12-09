@@ -5,7 +5,7 @@
 ```bash
 cd /path/to/frappe-bench
 bench get-app <repo-url> --branch version-16      # the app's working branch (plan/00-conventions.md)
-bench --site <site> install-app whatsapp_next     # needs frappe + erpnext (required_apps)
+bench --site <site> install-app whatsapp_next     # needs frappe; erpnext optional
 bench --site <site> migrate
 bench build --app whatsapp_next
 ```

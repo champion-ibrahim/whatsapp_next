@@ -19,6 +19,7 @@ from whatsapp_next.tests.conftest_frappe import (
 	ensure_device,
 	ensure_settings,
 	job_kwargs,
+	requires_erpnext,
 )
 
 PHONE = "+967784499996"
@@ -241,6 +242,7 @@ class TestNotifications(IntegrationTestCase):
 			[("Group", "120363000000000077@g.us", "120363000000000077@g.us"), ("Group", f"{group}@g.us", f"{group}@g.us")],
 		)
 
+	@requires_erpnext
 	def test_a_customer_field_follows_the_customers_primary_contact(self):
 		"""Owner, 2026-11-16 (a Sales Invoice notification, «row 2: no valid number»): a recipient
 		row on the `customer` field read the Customer's own number, then a `contact` field Customer

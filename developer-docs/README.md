@@ -22,7 +22,7 @@ What it does:
 | | |
 |---|---|
 | Version | `0.1.0` (`whatsapp_next/__init__.py`; changes in `CHANGELOG.md` at the repo root) |
-| Frappe / ERPNext | v16 (developed on Frappe 16.28.0, ERPNext 16.29.0). `required_apps = ["frappe", "erpnext"]` |
+| Frappe / ERPNext | v16 (developed on Frappe 16.28.0, ERPNext 16.29.0). `required_apps = ["frappe"]`; ERPNext optional (party links, Company, Fiscal Year) |
 | Python | `>=3.10` (`pyproject.toml`). The dev bench runs 3.14, so avoid syntax that needs 3.12 or later (R-003) |
 | Extra Python dependencies | `openpyxl`, `vobject` (Excel and vCard import in the ContactPicker) |
 | License | MIT, © WhatsappNext. See [LICENSE](LICENSE) |

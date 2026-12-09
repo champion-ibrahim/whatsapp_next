@@ -5,11 +5,13 @@
 app_name = "whatsapp_next"
 app_title = "WhatsappNext"
 app_publisher = "WhatsappNext"
-app_description = "WhatsApp integration for ERPNext built on a provider abstraction (SND Platform first)"
+app_description = "WhatsApp integration for Frappe and ERPNext built on a provider abstraction (SND Platform first)"
 app_email = "hello@whatsappnext.app"
 app_license = "mit"
 
-required_apps = ["frappe", "erpnext"]
+# ERPNext is optional: with it, contacts link to Customers, Suppliers, Employees and Sales Persons,
+# and reports read its Company and Fiscal Year; without it those choices are simply not offered.
+required_apps = ["frappe"]
 
 # The app's tile on the Desk desktop is a file: `whatsapp_next/desktop_icon/whatsapp.json` (a
 # standard Desktop Icon that opens the WhatsApp sidebar; the sidebar header draws its `logo_url`).

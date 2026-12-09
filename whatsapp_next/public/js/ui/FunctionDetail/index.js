@@ -121,7 +121,10 @@ frappe.provide("whatsapp.ui");
 
 		party_types() {
 			const list = this.opts.party_types || [];
-			return list.length ? list : ["Customer", "Supplier", "Employee", "Sales Person"].map((k) => ({ key: k, label: __(k) }));
+			if (list.length) return list;
+			// else the party DocTypes this site has, as the server reads them (none without ERPNext)
+			const boot = (frappe.boot && frappe.boot.whatsapp_next && frappe.boot.whatsapp_next.party_types) || [];
+			return boot.map((k) => ({ key: k, label: __(k) }));
 		}
 
 		outputs() {

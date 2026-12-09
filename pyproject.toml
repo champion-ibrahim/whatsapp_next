@@ -3,7 +3,7 @@ name = "whatsapp_next"
 authors = [
     { name = "WhatsappNext", email = "hello@whatsappnext.app"}
 ]
-description = "WhatsApp integration for ERPNext built on a provider abstraction (SND Platform first)"
+description = "WhatsApp integration for Frappe and ERPNext built on a provider abstraction (SND Platform first)"
 requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]

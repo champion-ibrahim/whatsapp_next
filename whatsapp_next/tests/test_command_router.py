@@ -22,6 +22,9 @@ from whatsapp_next.tests.conftest_frappe import (
 	ensure_contact,
 	ensure_device,
 	ensure_settings,
+	first_record,
+	has_erpnext,
+	requires_erpnext,
 )
 
 SERVICE_USER = ff.SERVICE_USER
@@ -58,7 +61,11 @@ class TestCommandRouter(IntegrationTestCase):
 		ff.ensure_function("_test_typed")
 		ff.make_command("tping", "_test_echo", synonyms="tبنق")
 		ff.make_command(
-			"tdoc", "_test_typed", requires_linked_contact=1, allowed_party_types=[{"party_type": "Customer"}]
+			"tdoc",
+			"_test_typed",
+			requires_linked_contact=1,
+			# without ERPNext there is no Customer: a party type every site has
+			allowed_party_types=[{"party_type": "Customer" if has_erpnext() else "User"}],
 		)
 		cls.contact = ensure_contact("Router Linked Contact", P_LINKED)
 		# a site with real chats may already link this number to a customer through another
@@ -73,7 +80,7 @@ class TestCommandRouter(IntegrationTestCase):
 			pluck="link_name",
 			order_by="creation asc",
 			limit=1,
-		) or frappe.get_all("Customer", limit=1, pluck="name")
+		) or [c for c in [first_record("Customer")] if c]
 		if customer:
 			c = frappe.get_doc("Contact", cls.contact)
 			if not any(l.link_doctype == "Customer" for l in c.links):
@@ -464,6 +471,7 @@ class TestCommandRouter(IntegrationTestCase):
 			c.set("phone_nos", [p for p in c.phone_nos if p.wa_phone_e164 != other])
 			c.save(ignore_permissions=True)
 
+	@requires_erpnext
 	def test_a_contact_of_several_accounts_answers_for_its_primary_one(self):
 		links = [
 			frappe._dict(link_doctype="Customer", link_name="First Linked"),

@@ -9,7 +9,7 @@ from frappe.tests import IntegrationTestCase
 
 from whatsapp_next.exceptions import WAValidationError
 from whatsapp_next.tests import function_fixtures as ff
-from whatsapp_next.tests.conftest_frappe import ensure_test_user
+from whatsapp_next.tests.conftest_frappe import ensure_test_user, requires_erpnext
 from whatsapp_next.whatsapp_next.doctype.whatsapp_function.whatsapp_function import (
 	ALLOWED_PARTY_TYPES,
 	check_party_types,
@@ -76,6 +76,7 @@ class TestWhatsAppFunction(IntegrationTestCase):
 			{"text": "hi", "msg_result": {"en": "x"}},
 		)
 
+	@requires_erpnext
 	def test_party_types_helper(self) -> None:
 		self.assertEqual(ALLOWED_PARTY_TYPES, ("Customer", "Supplier", "Employee", "Sales Person", "User"))
 		check_party_types([frappe._dict(party_type="Customer"), frappe._dict(party_type="Employee")])
